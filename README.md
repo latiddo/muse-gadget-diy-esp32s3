@@ -1,0 +1,327 @@
+Read in English: [README.en.md](README.en.md)
+
+<div align="center">
+
+<img src="docs/images/diy-muse.jpg" alt="La placa montada en dos protoboards, vista desde arriba: el módulo ESP32-S3, la pantalla con los dos ojos, el micrófono, el amplificador, el altavoz y tres botones" width="640">
+
+<em>Placa DIY en protoboard</em>
+
+# muse-gadget-diy-esp32s3
+
+Parche comunitario no oficial que permite usar una **placa ESP32-S3 N16R8 montada por el autor** (pantalla ST7789, micrófono INMP441, amplificador MAX98357A) con [Muse Gadgets](https://github.com/meta/muse-gadget-sdk), el SDK de código abierto de Meta para conectar tu propio hardware a Muse.
+
+![Licencia: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
+![Placa: DIY ESP32-S3 N16R8](https://img.shields.io/badge/board-DIY%20ESP32--S3%20N16R8-informational)
+![ESP-IDF v6.0.3](https://img.shields.io/badge/ESP--IDF-v6.0.3-red)
+
+**No oficial y sin relación con Meta ni Muse.** (Original en inglés: *Unofficial, and not affiliated with Meta or Muse.*)
+
+</div>
+
+> **No oficial.** Este proyecto no está hecho, respaldado ni soportado por Meta ni Muse. Los nombres se usan solo para decir con qué funciona el parche.
+> **Solo para uso personal y no comercial**, según las [Gadget SDK Terms](https://gadgets.muse.ai/sdk-terms).
+>
+> (Original en inglés: *Not official. This project is not made, endorsed or supported by Meta or Muse. Names are used only to say what the patch works with. Personal, non-commercial use only, under the Gadget SDK Terms.*)
+
+## Contenido
+
+- [Inicio rápido](#inicio-rápido)
+- [Qué es esto](#qué-es-esto)
+- [Estado](#estado)
+- [Descargas](#descargas)
+- [Cableado de la placa](#cableado-de-la-placa)
+- [Antes de empezar: tu propio token](#antes-de-empezar-tu-propio-token)
+- [Qué cambia el parche](#qué-cambia-el-parche)
+- [Compilar](#compilar)
+- [Grabar la imagen en la placa](#grabar-la-imagen-en-la-placa)
+  - [Opción A: desde el navegador (esptool-js)](#opción-a-desde-el-navegador-esptool-js)
+  - [Opción B: desde la terminal (esptool)](#opción-b-desde-la-terminal-esptool)
+- [Uso](#uso)
+- [La pantalla](#la-pantalla)
+- [Qué significan los ojos](#qué-significan-los-ojos)
+- [Cosas que conviene saber](#cosas-que-conviene-saber)
+- [Licencia](#licencia)
+
+## Inicio rápido
+
+Necesitas tu propia cuenta de Muse y tu propio token del SDK ([detalles](#antes-de-empezar-tu-propio-token)).
+
+1. Comprueba que tu placa tiene la misma electrónica y los mismos pines que la de la tabla ([Cableado de la placa](#cableado-de-la-placa)). Si no, cambia los pines y compila tú mismo ([Qué es esto](#qué-es-esto)).
+2. Descarga los archivos del firmware desde la página de **Releases** de este repositorio ([Descargas](#descargas)).
+3. Graba la placa: primera instalación con `muse-gadget-diy-esp32s3-full.bin` en 0x0. Esto borra toda la memoria flash ([Grabar la imagen en la placa](#grabar-la-imagen-en-la-placa)).
+4. Abre [gadgets.muse.ai/install](https://gadgets.muse.ai/install) y usa **"Send token to gadget"**. No pulses nunca "Connect & install" ([tu propio token](#antes-de-empezar-tu-propio-token)).
+5. Empareja la placa desde la app de Muse ([tu propio token](#antes-de-empezar-tu-propio-token)).
+
+## Qué es esto
+
+Este repositorio es un **parche**, no una copia (fork) del SDK. Añade al SDK Muse Gadget de Meta:
+
+- Un perfil de placa para una **placa montada por el autor**: un módulo ESP32-S3 N16R8 (16 MB de flash, 8 MB de PSRAM octal) sobre un puente USB-UART CH343, con una pantalla ST7789 de 240×240, un micrófono INMP441, un amplificador MAX98357A y tres botones (BOOT, Vol+ y Vol-). Sin pantalla táctil y sin batería.
+- Un **avatar original**: dos ojos grandes en cian claro (`#7df0ff`) con un brillo blanco y un resplandor suave, sobre fondo negro puro, dibujados con código original (`muse_pixel.c`). Sustituye al avatar Jollybot de Meta, que no está cubierto por la licencia Apache y no se incluye aquí.
+- Llamadas de voz en directo activadas (`CONFIG_MUSE_REALTIME_VOICE`, que el SDK marca como experimental).
+- Actualizaciones por aire (OTA) desactivadas en este perfil.
+
+El parche es un único commit sobre el commit `1cece7c328c8d0f56af1fad9901003b60bbe4ba1` del SDK. También se aplica sobre el siguiente commit (`b364dcb6`).
+
+**Qué placa.** Esto es para **una placa montada por el autor**, no para un producto que se compre hecho. Los GPIO son el cableado de la placa del autor ([Cableado de la placa](#cableado-de-la-placa)). Si tu montaje usa otros pines, cambia las constantes `#define` de `esp32/components/muse/boards/board_diy_esp32s3.c` y compila tú mismo ([Compilar](#compilar)).
+
+## Estado
+
+| Probado en la placa real                                                       | Sin probar                                                                                         |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Instalación desde cero con la imagen única                                     | Grabar con esptool-js [PENDIENTE PRUEBA]                                                           |
+| Token, emparejamiento y llamadas de voz en directo con esta instalación        | Botones Vol+ y Vol- (montados) [PENDIENTE PRUEBA]                                                  |
+| Actualizar solo la aplicación (0x20000): conserva el emparejamiento y el Wi-Fi | Calidad del micrófono (ganancia y un posible desfase de bits de las muestras I2S) y uso prolongado |
+| Cableado de la tabla de pines                                                  | Mantener pulsado BOOT 5 segundos para borrar el emparejamiento                                     |
+| Respuestas de texto de Muse                                                    |                                                                                                    |
+
+Lectura del nivel de batería y palabra de activación: no incluidas en esta versión.
+
+## Descargas
+
+Los archivos del firmware están en la página de **Releases** de este repositorio, no en el repositorio en sí. Se compilaron a partir del parche con ESP-IDF v6.0.3.
+
+| Archivo                                | Para qué sirve                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------ |
+| `muse-gadget-diy-esp32s3-full.bin`     | Primera instalación: toda la memoria flash en un solo archivo, que se escribe en 0x0 |
+| `muse-gadget.bin`                      | Actualizar: solo la aplicación, que se escribe en 0x20000                            |
+| `SHA256.txt`                           | Para comprobar los dos archivos anteriores                                           |
+
+## Cableado de la placa
+
+Estos son los pines que usa el firmware. Son el cableado del autor y están verificados con su montaje real.
+
+| Función                                  | Señal            | GPIO |
+| ---------------------------------------- | ---------------- | ---- |
+| Pantalla ST7789 240×240 (SPI, modo 3, 40 MHz) | SDA (MOSI)  | 8    |
+|                                          | SCL (SCLK)       | 9    |
+|                                          | BL (luz de fondo, activa en alto) | 10 |
+|                                          | CS               | 11   |
+|                                          | DC               | 12   |
+|                                          | RST              | 13   |
+| Micrófono INMP441 (I2S; L/R a masa, canal izquierdo) | SCK  | 42   |
+|                                          | WS               | 40   |
+|                                          | SD               | 41   |
+| Amplificador MAX98357A (I2S)             | BCLK             | 47   |
+|                                          | LRC              | 48   |
+|                                          | DIN              | 21   |
+| Botones (cada uno a masa)                | BOOT (hablar)    | 0    |
+|                                          | Vol+ (menú)      | 38   |
+|                                          | Vol- (arriba)    | 39   |
+| Consola (UART0, detrás del CH343)        | TX               | 43   |
+|                                          | RX               | 44   |
+| LED WS2812 de la placa                   | (sin usar)       | 14   |
+
+**Puerto de grabado y consola.** El puente USB-UART **CH343** es el puerto de grabado y también la consola (UART0). Graba por el conector de ese puente: el USB nativo del chip no lo usa este firmware. En Windows, el puerto aparece con el nombre CH343 en el Administrador de dispositivos. En la placa del autor, el puente CH343 entra solo en modo descarga (sin mantener BOOT). Si en la tuya no conecta, usa el modo descarga manual (desplegable «Si esptool no consigue conectar», en la [Opción B](#opción-b-desde-la-terminal-esptool)).
+
+**Alimentación.** No alimentes la placa a la vez por el USB y por el módulo de 5 V: usa una sola fuente. Para grabar, desconecta el módulo de 5 V y alimenta la placa por el USB.
+
+## Antes de empezar: tu propio token
+
+Necesitas tu propia cuenta de Muse. Muse no está disponible en todos los países.
+
+Cada usuario necesita su propio token del SDK, que se obtiene en [gadgets.muse.ai](https://gadgets.muse.ai). Es personal: no lo compartas nunca, no lo subas nunca a un repositorio y no lo pegues nunca en una incidencia (issue).
+
+El orden importa: el token se envía a la placa **después** de grabar el firmware.
+
+1. Graba el firmware (consulta [Grabar la imagen en la placa](#grabar-la-imagen-en-la-placa)).
+2. Abre [gadgets.muse.ai/install](https://gadgets.muse.ai/install) en Chrome o Edge en un ordenador de escritorio (el instalador web del SDK pide uno de los dos) y usa **"Send token to gadget"**.
+3. Empareja la placa desde la app de Muse. Activa en la app la opción "community devices" (dispositivos de la comunidad) si no ves el gadget.
+
+- **No pulses nunca "Connect & install"** en esa página: graba el firmware predeterminado de Meta y sobrescribe este.
+- Si tu token ya está en la web, no hace falta generar otro: vuelve a enviar el mismo token a la placa después de cada borrado completo.
+
+## Qué cambia el parche
+
+<details>
+<summary>Archivos que el parche añade y cambia</summary>
+
+Tres archivos nuevos:
+
+- `esp32/components/muse/boards/board_diy_esp32s3.c`
+- `esp32/devices/sdkconfig.muse-diy-esp32s3`
+- `esp32/components/muse/avatar/muse_pixel.c`
+
+Seis archivos del SDK de Meta, con los avisos de cambio que exige Apache-2.0:
+
+`Kconfig`, `CMakeLists.txt`, `idf_component.yml`, `board.sh`, `ports.py`, `avatar.py`.
+
+La compilación del SDK usa `muse_pixel.c` en lugar de su avatar predeterminado (el Jollybot) siempre que ese archivo existe. Por eso **cualquier placa con la interfaz de Muse que compiles desde este árbol** tendrá los ojos, no solo esta. Para recuperar el Jollybot, borra `esp32/components/muse/avatar/muse_pixel.c` y vuelve a compilar.
+
+</details>
+
+## Compilar
+
+<details>
+<summary>Compilarlo tú mismo (ESP-IDF v6.0.3)</summary>
+
+Necesita ESP-IDF v6.0.3.
+
+```
+git clone https://github.com/meta/muse-gadget-sdk
+cd muse-gadget-sdk
+git checkout 1cece7c328c8d0f56af1fad9901003b60bbe4ba1
+git am /path/to/ojos-diy-esp32s3.patch
+```
+
+Después, desde una terminal de ESP-IDF v6.0.3 (PowerShell o CMD):
+
+```
+cd esp32
+idf.py -B build-muse-diy "-DIDF_TARGET=esp32s3" "-DSDKCONFIG=build-muse-diy/sdkconfig" "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;devices/sdkconfig.muse;devices/sdkconfig.muse-diy-esp32s3" build
+```
+
+La compilación deja estos archivos sueltos en `build-muse-diy`: `bootloader/bootloader.bin`, `partition_table/partition-table.bin`, `ota_data_initial.bin` y `muse-gadget.bin` (la aplicación).
+
+Para una primera instalación puedes unirlos en una sola imagen que se escribe en 0x0. Desde dentro de `build-muse-diy`:
+
+```
+python -m esptool --chip esp32s3 merge-bin --flash-mode dio --flash-size 16MB --flash-freq 80m -o muse-gadget-diy-esp32s3-full.bin 0x0 bootloader/bootloader.bin 0x10000 partition_table/partition-table.bin 0x1d000 ota_data_initial.bin 0x20000 muse-gadget.bin
+```
+
+Los archivos publicados ya incluyen esta imagen.
+
+</details>
+
+## Grabar la imagen en la placa
+
+[Descarga muse-gadget-diy-esp32s3-full.bin desde la última release](https://github.com/latiddo/muse-gadget-diy-esp32s3/releases/latest).
+
+### Opción A: desde el navegador (esptool-js)
+
+Para la primera instalación, sin instalar nada. **El autor no la ha probado con estas imágenes.** [PENDIENTE PRUEBA]
+
+1. Abre [esptool-js](https://espressif.github.io/esptool-js/) en Chrome (no en Safari).
+2. Conecta solo esta placa, por el puerto del puente CH343, con el módulo de 5 V desconectado.
+3. Pulsa **Connect** y elige el puerto de la placa.
+4. En **Baudrate**, elige **460800**.
+5. Marca la casilla **Erase all** de la sección Program, antes de pulsar Program: borra la memoria flash y graba en la misma acción. **Esto elimina tu Wi-Fi y tu emparejamiento.**
+6. En **Flash Address**, pon `0x0`.
+7. Elige el archivo `muse-gadget-diy-esp32s3-full.bin`.
+8. Pulsa **Program** y espera a que termine.
+9. Pulsa **Disconnect** y vuelve a conectar el cable USB para que la placa arranque.
+
+**Cierra la pestaña de esptool-js antes de enviar el token** desde [gadgets.muse.ai/install](https://gadgets.muse.ai/install): mientras esté abierta, puede mantener ocupado el puerto serie.
+
+Para comprobar los archivos con `SHA256.txt` antes de borrar, mira los comandos de la opción B.
+
+### Opción B: desde la terminal (esptool)
+
+Conecta solo esta placa, por el puerto del puente CH343, con el módulo de 5 V desconectado. En la placa del autor, el puente CH343 entra solo en modo descarga (sin mantener BOOT). Si en la tuya no conecta, usa el modo descarga manual (desplegable de abajo).
+
+Necesitas esptool: `pip install esptool` (requiere Python 3.10 o superior; consulta la [guía de instalación de Espressif](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/installation.html)). Los comandos de abajo se escribieron con esptool 5.7.0.
+
+Ejecuta los comandos desde la carpeta que contiene el archivo, o usa la ruta completa hasta él.
+
+Antes de borrar, comprueba los archivos con `SHA256.txt`.
+
+<details>
+<summary>Comandos de comprobación para Linux, macOS y Windows</summary>
+
+Linux:
+
+```
+sha256sum -c SHA256.txt
+```
+
+macOS:
+
+```
+shasum -a 256 -c SHA256.txt
+```
+
+Windows (PowerShell):
+
+```
+Get-Content SHA256.txt | ForEach-Object { $h,$f = $_ -split ' \*'; if ((Get-FileHash -Algorithm SHA256 $f).Hash -eq $h) { "$f OK" } else { "$f FAILED" } }
+```
+
+Windows (CMD): `certutil -hashfile muse-gadget-diy-esp32s3-full.bin SHA256`, y compara el resultado con la línea de ese archivo en `SHA256.txt`.
+
+</details>
+
+**Primera instalación:** un solo archivo, `muse-gadget-diy-esp32s3-full.bin`, que se escribe en 0x0. Une el bootloader, la tabla de particiones, los datos ota y la aplicación. **Esto borra toda la memoria flash, así que elimina tu Wi-Fi y tu emparejamiento.**
+
+```
+python -m esptool --chip esp32s3 -p COMx erase-flash
+python -m esptool --chip esp32s3 -p COMx -b 460800 --before default-reset --after no-reset write-flash --flash-mode dio --flash-size keep --flash-freq 80m 0x0 muse-gadget-diy-esp32s3-full.bin
+```
+
+`erase-flash` reinicia la placa un instante con la memoria flash vacía. Es normal.
+
+Mientras escribe, esptool puede mostrar `SHA digest in image updated`. Es normal si esta comprobación termina con `Verification successful (digest matched)`:
+
+```
+python -m esptool --chip esp32s3 -p COMx -b 460800 --before default-reset --after no-reset verify-flash 0x0 muse-gadget-diy-esp32s3-full.bin
+```
+
+**Actualización:** solo la aplicación, `muse-gadget.bin`, en 0x20000. Conserva tu Wi-Fi, tu token y tu emparejamiento. No borres la memoria flash para actualizar.
+
+```
+python -m esptool --chip esp32s3 -p COMx -b 460800 --before default-reset --after no-reset write-flash --flash-mode dio --flash-size keep --flash-freq 80m 0x20000 muse-gadget.bin
+```
+
+Con `--after no-reset` la placa se queda parada cuando termina la escritura: pulsa RESET o vuelve a conectar el cable USB para arrancarla.
+
+<details>
+<summary>Si esptool no consigue conectar</summary>
+
+- Comprueba el puerto. En Windows, abre el Administrador de dispositivos, desconecta la placa y vuelve a conectarla: el puerto COM que desaparece y vuelve (el del CH343) es el de la placa. En Linux, ejecuta `ls /dev/tty*` con la placa desconectada y otra vez con ella conectada; en macOS, haz lo mismo con `ls /dev/cu.*`. La entrada nueva es el puerto que debes usar en lugar de `COMx` ([guía de conexión serie de Espressif](https://docs.espressif.com/projects/esp-idf/en/v6.0.3/esp32s3/get-started/establish-serial-connection.html)).
+- Entra a mano en el modo de descarga: según la documentación de Espressif, el ESP32-S3 entra en el cargador serie cuando GPIO0 está a nivel bajo durante el reinicio. En esta placa GPIO0 es el botón BOOT: mantenlo pulsado mientras reinicias la placa o vuelves a conectar la alimentación ([selección del modo de arranque, Espressif](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/advanced-topics/boot-mode-selection.html)).
+
+</details>
+
+## Uso
+
+| Acción                       | Resultado                                         |
+| ---------------------------- | ------------------------------------------------- |
+| Una pulsación en BOOT        | Inicia o termina una llamada de voz en directo    |
+| Mantener pulsado BOOT        | Graba una nota de voz                             |
+| Vol+ [PENDIENTE PRUEBA]      | Abre el menú y, con el menú abierto, baja         |
+| Vol- [PENDIENTE PRUEBA]      | Sube, o vuelve atrás desde una página del menú    |
+
+Mientras Muse habla, el micrófono está cerrado (no hay cancelación de eco).
+
+## La pantalla
+
+<div align="center">
+
+<img src="docs/images/diy-muse-front.jpg" alt="La placa de pie, vista de frente: la pantalla muestra los dos ojos entrecerrados y la palabra Ready arriba" width="640">
+
+<em>Placa DIY en protoboard</em>
+
+</div>
+
+## Qué significan los ojos
+
+El avatar son dos ojos sobre fondo negro. Su forma, su color y su movimiento muestran lo que está haciendo la placa.
+
+![Los ojos en nueve estados: idle, listening, thinking, working, speaking, error, asleep, powering off y happy](docs/images/eyes-states.svg)
+
+La imagen congela cada pose en un instante; en la pantalla los ojos se mueven de una pose a otra, parpadean y miran a su alrededor. Los colores son los de `muse_pixel.c`: cian `#7df0ff`, verde azulado tenue `#4fa9bd` (dormido y apagándose) y rojo `#ff6b6b`. Esta placa no tiene interruptor de apagado por software, así que la pose "powering off" de la imagen no aparece en ella.
+
+| Estado | Qué se ve | Cuándo aparece |
+|---|---|---|
+| Reposo (Idle) | Ojos cian altos que parpadean cada pocos segundos. Tras unos 4 segundos en este estado, la mirada empieza a vagar. | No pasa nada, o hay una llamada en directo lista y esperándote. |
+| Dormido (Asleep) | Dos líneas finas y tenues que suben y bajan ligeramente. | Tras 45 segundos de reposo, y durante los primeros 0,9 segundos del estado de arranque. |
+| Escuchando (Listening) | Ojos más anchos y más redondeados. El resplandor y la altura siguen a tu voz. | Mientras mantienes pulsado BOOT para grabar una nota de voz, y mientras una llamada en directo te escucha. |
+| Pensando (Thinking) | Los ojos miran hacia arriba a un lado y luego al otro, uno más estrecho que el otro. | Después de que termines de hablar, mientras Muse prepara su respuesta. |
+| Trabajando (Working) | Ojos entrecerrados que recorren la pantalla de un lado a otro. | En una llamada en directo, cuando no suena nada y Muse todavía tiene trabajo abierto. |
+| Hablando (Speaking) | Cuadrados suaves que rebotan y se estiran con la voz. | Mientras suena el audio de la respuesta de Muse. |
+| Error | Dos cruces rojas, que tiemblan durante los primeros 0,6 segundos. | Por ejemplo, cuando el audio no arranca (la pantalla dice "Audio didn't start"). |
+| Contento (Happy) | Dos arcos cian (^ ^) que dan un saltito. | Brevemente, al final de un turno de nota de voz, cuando Muse ha terminado su respuesta. La interfaz del SDK también lo reproduce al tocar la pantalla; esta placa no tiene pantalla táctil. |
+
+## Cosas que conviene saber
+
+- El emparejamiento, el Wi-Fi y el chat pasan todos por los servidores de Meta. Si la placa muestra "Can't reach Muse" y la app funciona, envía un mensaje a Muse desde la app: puede que la máquina virtual estuviera dormida.
+- Los registros (logs) contienen el nombre de tu Wi-Fi y el id de tu máquina virtual (VM). Bórralos antes de publicarlos en cualquier sitio.
+- Mantener pulsado el botón BOOT durante 5 segundos borra el emparejamiento y el Wi-Fi guardado. [PENDIENTE PRUEBA]
+- Mientras "community devices" esté activado en la app de Muse, un gadget emparejado tiene acceso completo a tu agente de Muse. Empareja solo firmware que hayas compilado tú o en el que confíes.
+
+## Licencia
+
+El código añadido aquí es **Apache-2.0** (consulta [LICENSE](LICENSE)). El SDK también es Apache-2.0, salvo el avatar Jollybot de Meta, que no se incluye. Los binarios del firmware incluyen componentes de terceros: consulta [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y la carpeta `licenses/`.
+
+No se ofrece soporte. Úsalo bajo tu propia responsabilidad.
+
+(Original en inglés: *The code added here is **Apache-2.0** (see [LICENSE](LICENSE)). The SDK is Apache-2.0 too, except Meta's Jollybot avatar, which is not included. The firmware binaries bundle third-party components: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the `licenses/` folder. No support is offered. Use at your own risk.*)

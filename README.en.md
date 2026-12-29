@@ -10,6 +10,8 @@ Leer en español: [README.md](README.md)
 
 Unofficial community patch that lets a **board assembled by the author around an ESP32-S3 N16R8** (ST7789 screen, INMP441 microphone, MAX98357A amplifier) run [Muse Gadgets](https://github.com/meta/muse-gadget-sdk), Meta's open-source SDK for connecting your own hardware to Muse.
 
+Video: not recorded yet.
+
 ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Board: DIY ESP32-S3 N16R8](https://img.shields.io/badge/board-DIY%20ESP32--S3%20N16R8-informational)
 ![ESP-IDF v6.0.3](https://img.shields.io/badge/ESP--IDF-v6.0.3-red)
@@ -67,11 +69,13 @@ The patch is a single commit on top of SDK commit `1cece7c328c8d0f56af1fad990100
 
 | Tested on the real board                                            | Not tested                                                                                |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Install from scratch with the single image                          | Flashing with esptool-js [TEST PENDING]                                               |
-| Token, pairing and live voice calls with this install               | Vol+ and Vol- keys (fitted) [TEST PENDING]                                            |
-| Updating only the app (0x20000): it keeps the pairing and the Wi-Fi | Microphone quality (gain, and a possible bit offset of the I2S samples) and prolonged use |
-| Wiring in the pin table                                             | Holding BOOT for 5 seconds to erase the pairing                                           |
-| Text replies from Muse                                              |                                                                                           |
+| Install from scratch with the single image                          | Microphone quality (gain, and a possible bit offset of the I2S samples) and prolonged use |
+| Token, pairing and live voice calls with this install               |                                                                                             |
+| Updating only the app (0x20000): it keeps the pairing and the Wi-Fi |                                                                                             |
+| Wiring in the pin table                                             |                                                                                             |
+| Text replies from Muse                                              |                                                                                             |
+| Flashing with esptool-js                                            |                                                                                             |
+| Vol+ and Vol- keys (fitted)                                         |                                                                                             |
 
 Battery level reading and wake word: not included in this version.
 
@@ -103,9 +107,9 @@ These are the pins the firmware uses. They are the author's wiring, verified aga
 | MAX98357A amplifier (I2S)                      | BCLK                              | 47   |
 |                                                | LRC                               | 48   |
 |                                                | DIN                               | 21   |
-| Keys (each to ground)                          | BOOT (talk)                       | 0    |
-|                                                | Vol+ (menu)                       | 38   |
-|                                                | Vol- (up)                         | 39   |
+| Keys (each to ground)                          | BOOT (call / voice note)          | 0    |
+|                                                | Vol+ (selects)                    | 38   |
+|                                                | Vol- (menu, moves down)           | 39   |
 | Console (UART0, behind the CH343)              | TX                                | 43   |
 |                                                | RX                                | 44   |
 | The board's WS2812 LED                         | (unused)                          | 14   |
@@ -187,7 +191,7 @@ The published files already include this image.
 
 ### Option A: from the browser (esptool-js)
 
-For the first install, with nothing to install. **The author has not tested it with these images.** [TEST PENDING]
+For the first install, with nothing to install. Tested by the author with these images.
 
 1. Open [esptool-js](https://espressif.github.io/esptool-js/) in Chrome (not Safari).
 2. Connect only this board, through the CH343 bridge's port, with the 5 V module disconnected.
@@ -271,12 +275,14 @@ With `--after no-reset` the board stays stopped when the write ends: press RESET
 
 ## Using it
 
-| Action                    | Result                                              |
-| ------------------------- | --------------------------------------------------- |
-| One tap on BOOT           | Starts or ends a live voice call                    |
-| Hold BOOT                 | Records a voice note                                |
-| Vol+ [TEST PENDING]   | Opens the menu and, with the menu open, moves down  |
-| Vol- [TEST PENDING]   | Moves up, or goes back from a menu page            |
+| Action                 | Result                                                                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| One tap on BOOT        | Starts or ends a live voice call (Muse answers out loud)                                                                                          |
+| Hold BOOT              | Records a voice note while it's held (a seconds counter goes with it); letting go sends it, and the reply arrives below as text/captions, with no voice |
+| Vol-                    | Opens the menu and, with the menu open, moves down                                                                                                |
+| Vol+                    | Selects the highlighted option                                                                                                                    |
+
+The menu has, at least, volume, "Reset pairing" and "Close menu". There's no way back: "Close menu" is how you leave it. Volume is only changed from the menu.
 
 While Muse is talking, the microphone is closed (no echo cancellation).
 
@@ -313,7 +319,7 @@ The picture freezes each pose at one moment; on the screen the eyes move between
 
 - Pairing, Wi-Fi and chat all go through Meta's servers. If the board shows "Can't reach Muse" and the app works, send Muse a message from the app: the virtual machine may have been asleep.
 - Logs contain your Wi-Fi name and your VM id. Remove them before posting anywhere.
-- Holding the BOOT key for 5 seconds erases the pairing and the saved Wi-Fi. [TEST PENDING]
+- Holding the BOOT key for 5 seconds does **not** erase the pairing (checked: it does nothing by itself, since holding BOOT records a voice note). To erase the pairing, open the menu with Vol- and pick "Reset pairing".
 - While "community devices" is on in the Muse app, a paired gadget has full access to your Muse agent. Only pair firmware you built or trust.
 
 ## License

@@ -10,6 +10,8 @@ Read in English: [README.en.md](README.en.md)
 
 Parche comunitario no oficial que permite usar una **placa ESP32-S3 N16R8 montada por el autor** (pantalla ST7789, micrófono INMP441, amplificador MAX98357A) con [Muse Gadgets](https://github.com/meta/muse-gadget-sdk), el SDK de código abierto de Meta para conectar tu propio hardware a Muse.
 
+Vídeo: pendiente de grabar.
+
 ![Licencia: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Placa: DIY ESP32-S3 N16R8](https://img.shields.io/badge/board-DIY%20ESP32--S3%20N16R8-informational)
 ![ESP-IDF v6.0.3](https://img.shields.io/badge/ESP--IDF-v6.0.3-red)
@@ -69,11 +71,13 @@ El parche es un único commit sobre el commit `1cece7c328c8d0f56af1fad9901003b60
 
 | Probado en la placa real                                                       | Sin probar                                                                                         |
 | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| Instalación desde cero con la imagen única                                     | Grabar con esptool-js [PENDIENTE PRUEBA]                                                           |
-| Token, emparejamiento y llamadas de voz en directo con esta instalación        | Botones Vol+ y Vol- (montados) [PENDIENTE PRUEBA]                                                  |
-| Actualizar solo la aplicación (0x20000): conserva el emparejamiento y el Wi-Fi | Calidad del micrófono (ganancia y un posible desfase de bits de las muestras I2S) y uso prolongado |
-| Cableado de la tabla de pines                                                  | Mantener pulsado BOOT 5 segundos para borrar el emparejamiento                                     |
-| Respuestas de texto de Muse                                                    |                                                                                                    |
+| Instalación desde cero con la imagen única                                     | Calidad del micrófono (ganancia y un posible desfase de bits de las muestras I2S) y uso prolongado |
+| Token, emparejamiento y llamadas de voz en directo con esta instalación        |                                                                                                      |
+| Actualizar solo la aplicación (0x20000): conserva el emparejamiento y el Wi-Fi |                                                                                                      |
+| Cableado de la tabla de pines                                                  |                                                                                                      |
+| Respuestas de texto de Muse                                                    |                                                                                                      |
+| Grabar con esptool-js                                                          |                                                                                                      |
+| Botones Vol+ y Vol- (montados)                                                 |                                                                                                      |
 
 Lectura del nivel de batería y palabra de activación: no incluidas en esta versión.
 
@@ -105,9 +109,9 @@ Estos son los pines que usa el firmware. Son el cableado del autor y están veri
 | Amplificador MAX98357A (I2S)             | BCLK             | 47   |
 |                                          | LRC              | 48   |
 |                                          | DIN              | 21   |
-| Botones (cada uno a masa)                | BOOT (hablar)    | 0    |
-|                                          | Vol+ (menú)      | 38   |
-|                                          | Vol- (arriba)    | 39   |
+| Botones (cada uno a masa)                | BOOT (llamada / nota de voz) | 0    |
+|                                          | Vol+ (selecciona)  | 38   |
+|                                          | Vol- (menú, baja)  | 39   |
 | Consola (UART0, detrás del CH343)        | TX               | 43   |
 |                                          | RX               | 44   |
 | LED WS2812 de la placa                   | (sin usar)       | 14   |
@@ -189,7 +193,7 @@ Los archivos publicados ya incluyen esta imagen.
 
 ### Opción A: desde el navegador (esptool-js)
 
-Para la primera instalación, sin instalar nada. **El autor no la ha probado con estas imágenes.** [PENDIENTE PRUEBA]
+Para la primera instalación, sin instalar nada. Probado por el autor con estas imágenes.
 
 1. Abre [esptool-js](https://espressif.github.io/esptool-js/) en Chrome (no en Safari).
 2. Conecta solo esta placa, por el puerto del puente CH343, con el módulo de 5 V desconectado.
@@ -273,12 +277,14 @@ Con `--after no-reset` la placa se queda parada cuando termina la escritura: pul
 
 ## Uso
 
-| Acción                       | Resultado                                         |
-| ---------------------------- | ------------------------------------------------- |
-| Una pulsación en BOOT        | Inicia o termina una llamada de voz en directo    |
-| Mantener pulsado BOOT        | Graba una nota de voz                             |
-| Vol+ [PENDIENTE PRUEBA]      | Abre el menú y, con el menú abierto, baja         |
-| Vol- [PENDIENTE PRUEBA]      | Sube, o vuelve atrás desde una página del menú    |
+| Acción                 | Resultado                                                                                                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Una pulsación en BOOT   | Inicia o termina una llamada de voz en directo (Muse responde hablando)                                                                                             |
+| Mantener pulsado BOOT   | Graba una nota de voz mientras lo mantienes pulsado (un contador de segundos la acompaña); al soltar se envía, y la respuesta llega abajo como texto/subtítulos, sin voz |
+| Vol-                    | Abre el menú y, con el menú abierto, baja por las opciones                                                                                                          |
+| Vol+                    | Selecciona la opción resaltada                                                                                                                                       |
+
+En el menú hay, al menos, el volumen, «Reset pairing» y «Close menu». No hay opción para volver atrás: se sale con «Close menu». El volumen solo se cambia desde el menú.
 
 Mientras Muse habla, el micrófono está cerrado (no hay cancelación de eco).
 
@@ -315,7 +321,7 @@ La imagen congela cada pose en un instante; en la pantalla los ojos se mueven de
 
 - El emparejamiento, el Wi-Fi y el chat pasan todos por los servidores de Meta. Si la placa muestra "Can't reach Muse" y la app funciona, envía un mensaje a Muse desde la app: puede que la máquina virtual estuviera dormida.
 - Los registros (logs) contienen el nombre de tu Wi-Fi y el id de tu máquina virtual (VM). Bórralos antes de publicarlos en cualquier sitio.
-- Mantener pulsado el botón BOOT durante 5 segundos borra el emparejamiento y el Wi-Fi guardado. [PENDIENTE PRUEBA]
+- Mantener pulsado BOOT 5 segundos **no** borra el emparejamiento (comprobado: no hace nada por sí solo, ya que mantener BOOT graba una nota de voz). Para borrar el emparejamiento, abre el menú con Vol- y elige «Reset pairing».
 - Mientras "community devices" esté activado en la app de Muse, un gadget emparejado tiene acceso completo a tu agente de Muse. Empareja solo firmware que hayas compilado tú o en el que confíes.
 
 ## Licencia

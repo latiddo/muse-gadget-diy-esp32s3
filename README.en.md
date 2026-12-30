@@ -78,17 +78,19 @@ The patch is a single commit on top of SDK commit `1cece7c328c8d0f56af1fad990100
 | Flashing with esptool-js                                            |                                                                                             |
 | Vol+ and Vol- keys (fitted)                                         |                                                                                             |
 
-Battery level reading and wake word: not included in this version.
+Battery level reading: not included, this board has no battery. The wake word is available, as an option off by default ([The "Hey Muse" wake word](#the-hey-muse-wake-word)).
 
 ## Downloads
 
-The firmware files are on the **Releases** page of this repository, not in the repository itself. They were built from the patch with ESP-IDF v6.0.3.
+The firmware files are on the **Releases** page of this repository, not in the repository itself. Each release has 4 `.bin` files: with and without the [wake word](#the-hey-muse-wake-word) (off by default in both, even the ones built with it in). Built with ESP-IDF v6.0.3.
 
-| File                               | What it is for                                             |
-| ---------------------------------- | ---------------------------------------------------------- |
-| `muse-gadget-diy-esp32s3-full.bin` | First install: the whole flash in one file, written at 0x0 |
-| `muse-gadget.bin`                  | Updating: only the app, written at 0x20000                 |
-| `SHA256.txt`                       | Checking the two files above                               |
+| File                                        | What it is for                                              |
+| --------------------------------------------- | ------------------------------------------------------------ |
+| `muse-gadget-diy-esp32s3-full.bin`            | First install, without the wake word: the whole flash in one file, written at 0x0 |
+| `muse-gadget.bin`                             | Updating, without the wake word: only the app, written at 0x20000 |
+| `muse-gadget-diy-esp32s3-wakeword-full.bin`   | First install, with the wake word: the whole flash in one file, written at 0x0 |
+| `muse-gadget-wakeword.bin`                    | Updating, with the wake word: only the app, written at 0x20000 |
+| `SHA256.txt`                                  | Checking the four files above                                |
 
 ## Board wiring
 

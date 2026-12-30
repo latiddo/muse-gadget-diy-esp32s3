@@ -77,6 +77,7 @@ The patch is a single commit on top of SDK commit `1cece7c328c8d0f56af1fad990100
 | Text replies from Muse                                              |                                                                                             |
 | Flashing with esptool-js                                            |                                                                                             |
 | Vol+ and Vol- keys (fitted)                                         |                                                                                             |
+| Wake word ("Hey Muse"): detection and the call                      |                                                                                             |
 
 Battery level reading: not included, this board has no battery. The wake word is available, as an option off by default ([The "Hey Muse" wake word](#the-hey-muse-wake-word)).
 
@@ -296,6 +297,8 @@ Optional: the board works fully without it. It ships **off**, and only turns on 
 **How to use it:** say "Hey Muse" and keep talking **in the same breath**, with no long pause between the word and what you want to say. Listening only starts recording the speech that comes after the word; if it takes too long to arrive, the detection is dropped without sending anything.
 
 **Turning it on:** open the device's menu (Vol- opens it) and pick the wake-word option ("Wake word"). (On boards with a touch screen and the full menu, that same option sits inside Sound: Sound > Wake word.) The serial command `>wake.on` also exists, but it is only a development option for testing over a terminal, not the normal way to turn it on.
+
+**Microphone gain.** The firmware ships with 30 dB of gain by default. If "Hey Muse" isn't detected well, raise it from the device's menu (Settings → microphone gain).
 
 **Building it yourself:** apply the three patches in this order (the board one, then this one) and add the `devices/sdkconfig.muse-wakeword` overlay to the build (with the SDK's `tools/muse/board.sh` that's what its `MUSE_WAKEWORD=1` variable does; without it, add it by hand, as below):
 

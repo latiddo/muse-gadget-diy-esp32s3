@@ -79,6 +79,7 @@ El parche es un único commit sobre el commit `1cece7c328c8d0f56af1fad9901003b60
 | Respuestas de texto de Muse                                                    |                                                                                                      |
 | Grabar con esptool-js                                                          |                                                                                                      |
 | Botones Vol+ y Vol- (montados)                                                 |                                                                                                      |
+| Palabra de activación («Hey Muse»): detección y llamada                       |                                                                                                      |
 
 Lectura del nivel de batería: no incluida, esta placa no tiene batería. La palabra de activación sí está disponible, como opción apagada por defecto ([Palabra de activación («Hey Muse»)](#palabra-de-activación-hey-muse)).
 
@@ -298,6 +299,8 @@ Opcional: la placa funciona por completo sin ella. Viene **apagada de fábrica**
 **Cómo se usa:** di «Hey Muse» y sigue hablando **en la misma frase**, sin pausa larga entre la palabra y lo que quieras decir. La escucha solo empieza a grabar el habla que viene después de la palabra; si tarda demasiado en llegar, la detección se descarta sin enviar nada.
 
 **Activarla:** abre el menú del dispositivo (Vol- lo abre) y elige la opción de palabra de activación («Wake word»). (En placas con pantalla táctil y menú completo, esa misma opción está dentro de Sonido: Sonido > Wake word.) El comando de serie `>wake.on` también existe, pero es solo una opción de desarrollo para pruebas por terminal, no la forma normal de encenderla.
+
+**Ganancia de micro.** El firmware trae 30 dB de ganancia por defecto. Si «Hey Muse» no se detecta bien, súbela desde el menú del dispositivo (Ajustes → ganancia de micro).
 
 **Compilarla tú mismo:** aplica los tres parches en este orden (el de placa y luego este) y añade el overlay `devices/sdkconfig.muse-wakeword` a la compilación (con `tools/muse/board.sh` del SDK esto es lo que hace su variable `MUSE_WAKEWORD=1`; sin él, añádelo a mano, como abajo):
 

@@ -39,6 +39,7 @@ Vídeo: pendiente de grabar.
   - [Opción A: desde el navegador (esptool-js)](#opción-a-desde-el-navegador-esptool-js)
   - [Opción B: desde la terminal (esptool)](#opción-b-desde-la-terminal-esptool)
 - [Uso](#uso)
+- [Palabra de activación («Hey Muse»)](#palabra-de-activación-hey-muse)
 - [La pantalla](#la-pantalla)
 - [Qué significan los ojos](#qué-significan-los-ojos)
 - [Cosas que conviene saber](#cosas-que-conviene-saber)
@@ -287,6 +288,27 @@ Con `--after no-reset` la placa se queda parada cuando termina la escritura: pul
 En el menú hay, al menos, el volumen, «Reset pairing» y «Close menu». No hay opción para volver atrás: se sale con «Close menu». El volumen solo se cambia desde el menú.
 
 Mientras Muse habla, el micrófono está cerrado (no hay cancelación de eco).
+
+## Palabra de activación («Hey Muse»)
+
+Opcional: la placa funciona por completo sin ella. Viene **apagada de fábrica**, y solo se activa desde el propio dispositivo — no hay ningún comando remoto para encenderla, así que nadie puede hacerlo a distancia.
+
+**Cómo se usa:** di «Hey Muse» y sigue hablando **en la misma frase**, sin pausa larga entre la palabra y lo que quieras decir. La escucha solo empieza a grabar el habla que viene después de la palabra; si tarda demasiado en llegar, la detección se descarta sin enviar nada.
+
+**Activarla:** abre el menú del dispositivo (Vol- lo abre) y elige la opción de palabra de activación («Wake word»). (En placas con pantalla táctil y menú completo, esa misma opción está dentro de Sonido: Sonido > Wake word.) El comando de serie `>wake.on` también existe, pero es solo una opción de desarrollo para pruebas por terminal, no la forma normal de encenderla.
+
+**Compilarla tú mismo:** aplica los tres parches en este orden (el de placa y luego este) y añade el overlay `devices/sdkconfig.muse-wakeword` a la compilación (con `tools/muse/board.sh` del SDK esto es lo que hace su variable `MUSE_WAKEWORD=1`; sin él, añádelo a mano, como abajo):
+
+```
+git am /path/to/ojos-diy-esp32s3.patch
+git am /path/to/ojos-wakeword-llamada.patch
+```
+
+```
+idf.py -B build-muse-diy-wakeword "-DIDF_TARGET=esp32s3" "-DSDKCONFIG=build-muse-diy-wakeword/sdkconfig" "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;devices/sdkconfig.muse;devices/sdkconfig.muse-diy-esp32s3;devices/sdkconfig.muse-wakeword" build
+```
+
+Las licencias de lo que trae la wake word (ExecuTorch, ESP-NN, el frontend de TensorFlow Lite Micro y el modelo) están en la [sección 8 de THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#8-the-wake-word-hey-muse-when-built-with-muse_wakeword1).
 
 ## La pantalla
 
